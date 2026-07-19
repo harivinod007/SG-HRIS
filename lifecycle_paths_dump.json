@@ -1,0 +1,505 @@
+===== /api/lifecycle/cases
+{
+  "post": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Create Case",
+    "description": "Manually open a lifecycle case for an employee.\n\nArgs:\n    payload: The employee and case type to open a case for.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created case.\n\nRaises:\n    HTTPException: 404 when the employee does not exist; 409 when the employee already\n        has an open case of the requested type.",
+    "operationId": "create_case_api_lifecycle_cases_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/LifecycleCaseCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleCaseRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "get": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "List Cases",
+    "description": "List lifecycle cases with filtering and pagination.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR or manager user.\n    case_type: Restrict to one case type.\n    case_status: Restrict to one case status.\n    employee_id: Restrict to one employee.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of cases, newest first.",
+    "operationId": "list_cases_api_lifecycle_cases_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "case_type",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/CaseType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case Type"
+        }
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/CaseStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        }
+      },
+      {
+        "name": "employee_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Employee Id"
+        }
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "title": "Page"
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 200,
+          "minimum": 1,
+          "default": 50,
+          "title": "Size"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Page_LifecycleCaseRead_"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/lifecycle/cases/{case_id}
+{
+  "get": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Get Case",
+    "description": "Return one lifecycle case with its tasks.\n\nArgs:\n    case_id: The case to fetch.\n    db: The request database session.\n    _actor: The authenticated HR or manager user.\n\nReturns:\n    The serialised case.",
+    "operationId": "get_case_api_lifecycle_cases__case_id__get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "case_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Case Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleCaseRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/lifecycle/cases/{case_id}/clearance
+{
+  "get": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Get Clearance",
+    "description": "Return the clearance state of a lifecycle case.\n\nArgs:\n    case_id: The case to inspect.\n    db: The request database session.\n    _actor: The authenticated HR or manager user.\n\nReturns:\n    Per-department sign-off progress plus the full list of outstanding items.",
+    "operationId": "get_clearance_api_lifecycle_cases__case_id__clearance_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "case_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Case Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ClearanceRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/lifecycle/cases/{case_id}/close
+{
+  "post": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Close Case",
+    "description": "Close a lifecycle case, enforcing clearance for offboarding cases.\n\nArgs:\n    case_id: The case to close.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The closed case.\n\nRaises:\n    HTTPException: 409 when the case is already closed, or when an offboarding case has\n        outstanding assets or clearance items \u2014 the detail names every one of them.",
+    "operationId": "close_case_api_lifecycle_cases__case_id__close_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "case_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Case Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleCaseRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/lifecycle/summary
+{
+  "get": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Get Summary",
+    "description": "Return dashboard-level lifecycle statistics.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR or manager user.\n\nReturns:\n    Case counts by type/status, overdue task count and cases awaiting clearance.",
+    "operationId": "get_summary_api_lifecycle_summary_get",
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleSummary"
+            }
+          }
+        }
+      }
+    },
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ]
+  }
+}
+===== /api/lifecycle/tasks/{task_id}
+{
+  "patch": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Update Task",
+    "description": "Update a checklist task's status and/or assignee.\n\nArgs:\n    task_id: The task to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated HR or manager user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated task.",
+    "operationId": "update_task_api_lifecycle_tasks__task_id__patch",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "task_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Task Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/LifecycleTaskUpdate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleTaskRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/lifecycle/templates
+{
+  "get": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "List Templates",
+    "description": "List checklist templates.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR user.\n    case_type: Restrict to one case type.\n    include_inactive: When False (the default), only active templates are returned.\n\nReturns:\n    The matching templates, ordered by case type then sort order.",
+    "operationId": "list_templates_api_lifecycle_templates_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "case_type",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/CaseType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case Type"
+        }
+      },
+      {
+        "name": "include_inactive",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "default": false,
+          "title": "Include Inactive"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LifecycleChecklistTemplateRead"
+              },
+              "title": "Response List Templates Api Lifecycle Templates Get"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "post": {
+    "tags": [
+      "lifecycle"
+    ],
+    "summary": "Create Template",
+    "description": "Create a checklist template.\n\nArgs:\n    payload: The template details.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created template.",
+    "operationId": "create_template_api_lifecycle_templates_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/LifecycleChecklistTemplateCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LifecycleChecklistTemplateRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

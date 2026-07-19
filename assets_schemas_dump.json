@@ -1,0 +1,631 @@
+===== AssetAssignmentRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "asset_id": {
+      "type": "integer",
+      "title": "Asset Id"
+    },
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "employee_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Employee Name"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Issued At"
+    },
+    "due_return_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Due Return Date"
+    },
+    "returned_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Returned At"
+    },
+    "condition_on_issue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Condition On Issue"
+    },
+    "condition_on_return": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Condition On Return"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "asset_id",
+    "employee_id",
+    "issued_at"
+  ],
+  "title": "AssetAssignmentRead",
+  "description": "One issue/return cycle of an asset."
+}
+===== AssetCreate
+{
+  "properties": {
+    "asset_tag": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Asset Tag"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Category"
+    },
+    "serial_no": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Serial No"
+    },
+    "purchase_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Purchase Date"
+    },
+    "purchase_cost": {
+      "type": "integer",
+      "title": "Purchase Cost",
+      "default": 0
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    }
+  },
+  "type": "object",
+  "required": [
+    "asset_tag",
+    "name",
+    "category"
+  ],
+  "title": "AssetCreate",
+  "description": "Payload for registering a new asset."
+}
+===== AssetIssueRequest
+{
+  "properties": {
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "due_return_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Due Return Date"
+    },
+    "condition_on_issue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Condition On Issue"
+    }
+  },
+  "type": "object",
+  "required": [
+    "employee_id"
+  ],
+  "title": "AssetIssueRequest",
+  "description": "Payload for issuing an asset to an employee."
+}
+===== AssetRead
+{
+  "properties": {
+    "asset_tag": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Asset Tag"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Category"
+    },
+    "serial_no": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Serial No"
+    },
+    "purchase_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Purchase Date"
+    },
+    "purchase_cost": {
+      "type": "integer",
+      "title": "Purchase Cost",
+      "default": 0
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    },
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status"
+    },
+    "current_assignment": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/AssetAssignmentRead"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "asset_tag",
+    "name",
+    "category",
+    "id",
+    "status"
+  ],
+  "title": "AssetRead",
+  "description": "An asset as returned by the API, including its current assignment if issued."
+}
+===== AssetReturnRequest
+{
+  "properties": {
+    "condition_on_return": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Condition On Return"
+    }
+  },
+  "type": "object",
+  "title": "AssetReturnRequest",
+  "description": "Payload for returning an issued asset."
+}
+===== AssetStatus
+{
+  "type": "string",
+  "enum": [
+    "AVAILABLE",
+    "ISSUED",
+    "RETIRED",
+    "LOST"
+  ],
+  "title": "AssetStatus",
+  "description": "Where an asset currently sits."
+}
+===== AssetUpdate
+{
+  "properties": {
+    "name": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Name"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 60,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Category"
+    },
+    "serial_no": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Serial No"
+    },
+    "purchase_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Purchase Date"
+    },
+    "purchase_cost": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Purchase Cost"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/AssetStatus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "title": "AssetUpdate",
+  "description": "Partial update for an asset. Status changes go through issue/return instead."
+}
+===== ClearanceDepartmentStatus
+{
+  "properties": {
+    "department": {
+      "type": "string",
+      "title": "Department"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "cleared": {
+      "type": "integer",
+      "title": "Cleared"
+    },
+    "pending": {
+      "type": "integer",
+      "title": "Pending"
+    },
+    "is_clear": {
+      "type": "boolean",
+      "title": "Is Clear"
+    }
+  },
+  "type": "object",
+  "required": [
+    "department",
+    "total",
+    "cleared",
+    "pending",
+    "is_clear"
+  ],
+  "title": "ClearanceDepartmentStatus",
+  "description": "One department's sign-off progress within an offboarding case."
+}
+===== DepartmentCreate
+{
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Code"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "head_employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Head Employee Id"
+    }
+  },
+  "type": "object",
+  "required": [
+    "name",
+    "code"
+  ],
+  "title": "DepartmentCreate",
+  "description": "Payload for creating a department."
+}
+===== DepartmentRead
+{
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Code"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "head_employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Head Employee Id"
+    },
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "employee_count": {
+      "type": "integer",
+      "title": "Employee Count",
+      "default": 0
+    }
+  },
+  "type": "object",
+  "required": [
+    "name",
+    "code",
+    "id"
+  ],
+  "title": "DepartmentRead",
+  "description": "A department as returned by the API."
+}
+===== DepartmentUpdate
+{
+  "properties": {
+    "name": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Name"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "head_employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Head Employee Id"
+    }
+  },
+  "type": "object",
+  "title": "DepartmentUpdate",
+  "description": "Partial update for a department."
+}
+===== OwningDepartment
+{
+  "type": "string",
+  "enum": [
+    "IT",
+    "HR",
+    "FINANCE",
+    "FACILITIES",
+    "MANAGER"
+  ],
+  "title": "OwningDepartment",
+  "description": "Departments that own checklist items, per the multi-department requirement."
+}
+===== Page_AssetRead_
+{
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/components/schemas/AssetRead"
+      },
+      "type": "array",
+      "title": "Items"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+    },
+    "size": {
+      "type": "integer",
+      "title": "Size",
+      "default": 50
+    }
+  },
+  "type": "object",
+  "required": [
+    "items",
+    "total"
+  ],
+  "title": "Page[AssetRead]"
+}

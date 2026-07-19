@@ -1,0 +1,14 @@
+# Singapore Red Cross Society HRIS — backend dependencies
+# Requires Python 3.11+ (built and verified on 3.13.6)
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+pydantic>=2
+pydantic-settings
+email-validator
+PyJWT
+bcrypt
+python-multipart
+openpyxl
+pytest
+httpx

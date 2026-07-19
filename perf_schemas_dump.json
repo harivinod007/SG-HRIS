@@ -1,0 +1,942 @@
+===== GoalCreate
+{
+  "properties": {
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "performance_cycle_id": {
+      "type": "integer",
+      "title": "Performance Cycle Id"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "weightage": {
+      "anyOf": [
+        {
+          "type": "number",
+          "maximum": 100.0,
+          "minimum": 0.0
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+        }
+      ],
+      "title": "Weightage",
+      "default": "0"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target"
+    }
+  },
+  "type": "object",
+  "required": [
+    "employee_id",
+    "performance_cycle_id",
+    "title"
+  ],
+  "title": "GoalCreate",
+  "description": "Payload for setting a goal within a cycle."
+}
+===== GoalRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "performance_cycle_id": {
+      "type": "integer",
+      "title": "Performance Cycle Id"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "weightage": {
+      "type": "string",
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Weightage"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target"
+    },
+    "achievement": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Achievement"
+    },
+    "self_score": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Score"
+    },
+    "manager_score": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Score"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "employee_id",
+    "performance_cycle_id",
+    "title",
+    "weightage"
+  ],
+  "title": "GoalRead",
+  "description": "A goal as returned by the API."
+}
+===== GoalUpdate
+{
+  "properties": {
+    "title": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "weightage": {
+      "anyOf": [
+        {
+          "type": "number",
+          "maximum": 100.0,
+          "minimum": 0.0
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weightage"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target"
+    },
+    "achievement": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Achievement"
+    },
+    "self_score": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "maximum": 5.0,
+          "minimum": 1.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Score"
+    },
+    "manager_score": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "maximum": 5.0,
+          "minimum": 1.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Score"
+    }
+  },
+  "type": "object",
+  "title": "GoalUpdate",
+  "description": "Partial update for a goal. Every field is optional."
+}
+===== Page_PerformanceCycleRead_
+{
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/components/schemas/PerformanceCycleRead"
+      },
+      "type": "array",
+      "title": "Items"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+    },
+    "size": {
+      "type": "integer",
+      "title": "Size",
+      "default": 50
+    }
+  },
+  "type": "object",
+  "required": [
+    "items",
+    "total"
+  ],
+  "title": "Page[PerformanceCycleRead]"
+}
+===== Page_ReviewRead_
+{
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/components/schemas/ReviewRead"
+      },
+      "type": "array",
+      "title": "Items"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+    },
+    "size": {
+      "type": "integer",
+      "title": "Size",
+      "default": 50
+    }
+  },
+  "type": "object",
+  "required": [
+    "items",
+    "total"
+  ],
+  "title": "Page[ReviewRead]"
+}
+===== PerformanceCycleCreate
+{
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+    },
+    "cycle_type": {
+      "$ref": "#/components/schemas/CycleType"
+    },
+    "year": {
+      "type": "integer",
+      "maximum": 2100.0,
+      "minimum": 2000.0,
+      "title": "Year"
+    },
+    "opens_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Opens On"
+    },
+    "closes_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Closes On"
+    },
+    "is_open": {
+      "type": "boolean",
+      "title": "Is Open",
+      "default": true
+    }
+  },
+  "type": "object",
+  "required": [
+    "name",
+    "cycle_type",
+    "year",
+    "opens_on",
+    "closes_on"
+  ],
+  "title": "PerformanceCycleCreate",
+  "description": "Payload for creating a performance cycle."
+}
+===== PerformanceCycleRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "cycle_type": {
+      "type": "string",
+      "title": "Cycle Type"
+    },
+    "year": {
+      "type": "integer",
+      "title": "Year"
+    },
+    "opens_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Opens On"
+    },
+    "closes_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Closes On"
+    },
+    "is_open": {
+      "type": "boolean",
+      "title": "Is Open"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "cycle_type",
+    "year",
+    "opens_on",
+    "closes_on",
+    "is_open"
+  ],
+  "title": "PerformanceCycleRead",
+  "description": "A performance cycle as returned by the API."
+}
+===== PerformanceCycleUpdate
+{
+  "properties": {
+    "name": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Name"
+    },
+    "opens_on": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Opens On"
+    },
+    "closes_on": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Closes On"
+    },
+    "is_open": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Is Open"
+    }
+  },
+  "type": "object",
+  "title": "PerformanceCycleUpdate",
+  "description": "Partial update for a performance cycle. Every field is optional."
+}
+===== RankingEntry
+{
+  "properties": {
+    "rank_position": {
+      "type": "integer",
+      "title": "Rank Position"
+    },
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "employee_name": {
+      "type": "string",
+      "title": "Employee Name"
+    },
+    "final_rating": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating"
+    },
+    "final_rating_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating Label"
+    }
+  },
+  "type": "object",
+  "required": [
+    "rank_position",
+    "employee_id",
+    "employee_name"
+  ],
+  "title": "RankingEntry",
+  "description": "One employee's position within a department ranking."
+}
+===== RankingResponse
+{
+  "properties": {
+    "department_id": {
+      "type": "integer",
+      "title": "Department Id"
+    },
+    "cycle_id": {
+      "type": "integer",
+      "title": "Cycle Id"
+    },
+    "rankings": {
+      "items": {
+        "$ref": "#/components/schemas/RankingEntry"
+      },
+      "type": "array",
+      "title": "Rankings"
+    },
+    "distribution": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object",
+      "title": "Distribution"
+    }
+  },
+  "type": "object",
+  "required": [
+    "department_id",
+    "cycle_id",
+    "rankings",
+    "distribution"
+  ],
+  "title": "RankingResponse",
+  "description": "A department's ranked, finalised reviews for one cycle.\n\n``rankings`` and ``distribution`` are both empty \u2014 never an error \u2014 when no employee\nin the department has a rated, finalised review for the cycle."
+}
+===== ReviewCreate
+{
+  "properties": {
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "performance_cycle_id": {
+      "type": "integer",
+      "title": "Performance Cycle Id"
+    },
+    "reviewer_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reviewer Id"
+    }
+  },
+  "type": "object",
+  "required": [
+    "employee_id",
+    "performance_cycle_id"
+  ],
+  "title": "ReviewCreate",
+  "description": "Payload for opening a review within a cycle."
+}
+===== ReviewHistoryEntry
+{
+  "properties": {
+    "review_id": {
+      "type": "integer",
+      "title": "Review Id"
+    },
+    "performance_cycle_id": {
+      "type": "integer",
+      "title": "Performance Cycle Id"
+    },
+    "cycle_name": {
+      "type": "string",
+      "title": "Cycle Name"
+    },
+    "cycle_type": {
+      "type": "string",
+      "title": "Cycle Type"
+    },
+    "year": {
+      "type": "integer",
+      "title": "Year"
+    },
+    "final_rating": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating"
+    },
+    "final_rating_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating Label"
+    },
+    "finalised_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Finalised At"
+    }
+  },
+  "type": "object",
+  "required": [
+    "review_id",
+    "performance_cycle_id",
+    "cycle_name",
+    "cycle_type",
+    "year"
+  ],
+  "title": "ReviewHistoryEntry",
+  "description": "One finalised review in an employee's history."
+}
+===== ReviewRatingRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "competency": {
+      "type": "string",
+      "title": "Competency"
+    },
+    "score": {
+      "type": "integer",
+      "title": "Score"
+    },
+    "comments": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Comments"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "competency",
+    "score"
+  ],
+  "title": "ReviewRatingRead",
+  "description": "A per-competency score within a review."
+}
+===== ReviewRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "employee_name": {
+      "type": "string",
+      "title": "Employee Name"
+    },
+    "performance_cycle_id": {
+      "type": "integer",
+      "title": "Performance Cycle Id"
+    },
+    "cycle_name": {
+      "type": "string",
+      "title": "Cycle Name"
+    },
+    "reviewer_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reviewer Id"
+    },
+    "reviewer_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reviewer Name"
+    },
+    "state": {
+      "type": "string",
+      "title": "State"
+    },
+    "self_comments": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Comments"
+    },
+    "self_rating": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Rating"
+    },
+    "manager_comments": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Comments"
+    },
+    "manager_rating": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Rating"
+    },
+    "calibration_notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Calibration Notes"
+    },
+    "final_rating": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating"
+    },
+    "final_rating_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating Label"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+    },
+    "finalised_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Finalised At"
+    },
+    "ratings": {
+      "items": {
+        "$ref": "#/components/schemas/ReviewRatingRead"
+      },
+      "type": "array",
+      "title": "Ratings"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "employee_id",
+    "employee_name",
+    "performance_cycle_id",
+    "cycle_name",
+    "state",
+    "created_at"
+  ],
+  "title": "ReviewRead",
+  "description": "A review as returned by the API."
+}
+===== ReviewTransitionRequest
+{
+  "properties": {
+    "to_state": {
+      "type": "string",
+      "title": "To State"
+    }
+  },
+  "type": "object",
+  "required": [
+    "to_state"
+  ],
+  "title": "ReviewTransitionRequest",
+  "description": "Payload for advancing a review's workflow state."
+}
+===== ReviewUpdate
+{
+  "properties": {
+    "self_comments": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Comments"
+    },
+    "self_rating": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "maximum": 5.0,
+          "minimum": 1.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Rating"
+    },
+    "manager_comments": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Comments"
+    },
+    "manager_rating": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "maximum": 5.0,
+          "minimum": 1.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager Rating"
+    },
+    "calibration_notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Calibration Notes"
+    },
+    "final_rating": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "maximum": 5.0,
+          "minimum": 1.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Rating"
+    }
+  },
+  "type": "object",
+  "title": "ReviewUpdate",
+  "description": "Partial update for a review. Field-level write access is role-scoped by the router."
+}

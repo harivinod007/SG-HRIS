@@ -1,0 +1,762 @@
+===== /api/performance/cycles
+{
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "List Cycles",
+    "description": "List performance cycles. Every authenticated role may read.\n\nArgs:\n    db: The request database session.\n    _viewer: The authenticated user.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of performance cycles.",
+    "operationId": "list_cycles_api_performance_cycles_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "title": "Page"
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 200,
+          "minimum": 1,
+          "default": 50,
+          "title": "Size"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Page_PerformanceCycleRead_"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "post": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Create Cycle",
+    "description": "Create a performance cycle. HR only.\n\nArgs:\n    payload: The new cycle's details.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created cycle.",
+    "operationId": "create_cycle_api_performance_cycles_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/PerformanceCycleCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PerformanceCycleRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/cycles/{cycle_id}
+{
+  "patch": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Update Cycle",
+    "description": "Update a performance cycle. HR only.\n\nArgs:\n    cycle_id: The cycle to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated cycle.\n\nRaises:\n    HTTPException: 422 when the resulting window has closes_on before opens_on.",
+    "operationId": "update_cycle_api_performance_cycles__cycle_id__patch",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "cycle_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Cycle Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/PerformanceCycleUpdate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PerformanceCycleRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/goals
+{
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "List Goals",
+    "description": "List goals, scoped by role: self, own reports (MANAGER), or all (HR).\n\nArgs:\n    db: The request database session.\n    viewer: The authenticated user.\n    employee_id: Restrict to one employee.\n    performance_cycle_id: Restrict to one cycle.\n\nReturns:\n    The matching goals.\n\nRaises:\n    HTTPException: 403 when a non-HR/self-manager caller names an employee they may\n        not see, or the viewer has no linked employee record and named none.",
+    "operationId": "list_goals_api_performance_goals_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "employee_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Employee Id"
+        }
+      },
+      {
+        "name": "performance_cycle_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Performance Cycle Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/GoalRead"
+              },
+              "title": "Response List Goals Api Performance Goals Get"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "post": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Create Goal",
+    "description": "Set a goal for an employee within a cycle.\n\nThe employee themselves, their manager, or HR may set a goal.\n\nArgs:\n    payload: The goal details.\n    db: The request database session.\n    actor: The authenticated user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created goal.\n\nRaises:\n    HTTPException: 403 when the actor has no authority over the employee; 404 for an\n        unknown employee or cycle.",
+    "operationId": "create_goal_api_performance_goals_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GoalCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoalRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/goals/{goal_id}
+{
+  "patch": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Update Goal",
+    "description": "Update a goal. Same authority rule as creation.\n\nArgs:\n    goal_id: The goal to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated goal.\n\nRaises:\n    HTTPException: 403 when the actor has no authority over the employee.",
+    "operationId": "update_goal_api_performance_goals__goal_id__patch",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "goal_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Goal Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GoalUpdate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GoalRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/history/{employee_id}
+{
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Get Review History",
+    "description": "Return an employee's finalised reviews across cycles.\n\nArgs:\n    employee_id: The employee.\n    db: The request database session.\n    viewer: The authenticated user.\n\nReturns:\n    Finalised reviews, most recently finalised first.\n\nRaises:\n    HTTPException: 403 when the viewer has no access to this employee's history.",
+    "operationId": "get_review_history_api_performance_history__employee_id__get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "employee_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Employee Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ReviewHistoryEntry"
+              },
+              "title": "Response Get Review History Api Performance History  Employee Id  Get"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/rankings
+{
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Get Rankings",
+    "description": "Rank a department's finalised reviews for a cycle, with a rating distribution.\n\nA MANAGER may only view rankings for their own department. Returns an empty ranking\nlist and distribution \u2014 never a 500 \u2014 when no employee in the department has a\nrated, finalised review for the cycle.\n\nArgs:\n    db: The request database session.\n    actor: The authenticated manager or HR user.\n    department_id: The department to rank.\n    cycle_id: The performance cycle to rank within.\n\nReturns:\n    The ordered rankings and the rating distribution histogram.\n\nRaises:\n    HTTPException: 403 when a MANAGER requests a department other than their own.",
+    "operationId": "get_rankings_api_performance_rankings_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "department_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Department Id"
+        }
+      },
+      {
+        "name": "cycle_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Cycle Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RankingResponse"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/reviews
+{
+  "post": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Create Review",
+    "description": "Open a review for an employee within a cycle. MANAGER or HR only.\n\nArgs:\n    payload: The review details.\n    db: The request database session.\n    actor: The authenticated manager or HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created review, in DRAFT state.\n\nRaises:\n    HTTPException: 403 when a MANAGER opens a review for someone outside their team;\n        404 for an unknown employee or cycle; 409 when a review already exists for\n        this employee and cycle.",
+    "operationId": "create_review_api_performance_reviews_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ReviewCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReviewRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "List Reviews",
+    "description": "List reviews, scoped by role.\n\nEMPLOYEE sees only their own reviews. MANAGER sees their own plus their direct\nreports'. HR sees all.\n\nArgs:\n    db: The request database session.\n    viewer: The authenticated user.\n    employee_id: Restrict to one employee.\n    performance_cycle_id: Restrict to one cycle.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of reviews.\n\nRaises:\n    HTTPException: 403 when a MANAGER names an employee outside their team, or the\n        viewer has no linked employee record.",
+    "operationId": "list_reviews_api_performance_reviews_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "employee_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Employee Id"
+        }
+      },
+      {
+        "name": "performance_cycle_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Performance Cycle Id"
+        }
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "title": "Page"
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 200,
+          "minimum": 1,
+          "default": 50,
+          "title": "Size"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Page_ReviewRead_"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/reviews/{review_id}
+{
+  "get": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Get Review",
+    "description": "Return one review.\n\nArgs:\n    review_id: The review to fetch.\n    db: The request database session.\n    viewer: The authenticated user.\n\nReturns:\n    The review.\n\nRaises:\n    HTTPException: 403 when the viewer has no access to this employee's review.",
+    "operationId": "get_review_api_performance_reviews__review_id__get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "review_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Review Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReviewRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "patch": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Update Review",
+    "description": "Update a review. Field-level write access is role-scoped.\n\nThe employee may edit ``self_comments``/``self_rating``; their manager may edit\n``manager_comments``/``manager_rating``; HR may edit any field including\n``calibration_notes``/``final_rating``.\n\nArgs:\n    review_id: The review to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated review.\n\nRaises:\n    HTTPException: 403 when editing a field outside the actor's authority; 409 when\n        the review is FINALISED or the cycle is not open for edits.",
+    "operationId": "update_review_api_performance_reviews__review_id__patch",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "review_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Review Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ReviewUpdate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReviewRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/performance/reviews/{review_id}/transition
+{
+  "post": {
+    "tags": [
+      "performance"
+    ],
+    "summary": "Transition Review",
+    "description": "Advance a review to its next workflow state.\n\nLegal transitions come exclusively from ``ALLOWED_REVIEW_TRANSITIONS``. Advancing to\nSELF_ASSESSED requires the employee's goals for this cycle to sum to 100 weightage.\nOnly the employee may submit SELF_ASSESSED, only their manager may submit\nMANAGER_REVIEWED, and only HR may calibrate or finalise.\n\nArgs:\n    review_id: The review to transition.\n    payload: The requested next state.\n    db: The request database session.\n    actor: The authenticated user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The transitioned review.\n\nRaises:\n    HTTPException: 403 when the actor lacks authority for this transition; 409 when\n        the review is FINALISED, the transition is illegal (naming the legal next\n        states), or the cycle is not open; 422 when goal weightages do not sum to\n        100 (naming the actual total).",
+    "operationId": "transition_review_api_performance_reviews__review_id__transition_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "review_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Review Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ReviewTransitionRequest"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReviewRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

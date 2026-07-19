@@ -1,0 +1,613 @@
+===== CaseStatus
+{
+  "type": "string",
+  "enum": [
+    "OPEN",
+    "IN_PROGRESS",
+    "COMPLETED",
+    "CANCELLED"
+  ],
+  "title": "CaseStatus",
+  "description": "Lifecycle case status."
+}
+===== CaseType
+{
+  "type": "string",
+  "enum": [
+    "ONBOARDING",
+    "OFFBOARDING"
+  ],
+  "title": "CaseType",
+  "description": "Which lifecycle process a case represents."
+}
+===== ClearanceDepartmentStatus
+{
+  "properties": {
+    "department": {
+      "type": "string",
+      "title": "Department"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "cleared": {
+      "type": "integer",
+      "title": "Cleared"
+    },
+    "pending": {
+      "type": "integer",
+      "title": "Pending"
+    },
+    "is_clear": {
+      "type": "boolean",
+      "title": "Is Clear"
+    }
+  },
+  "type": "object",
+  "required": [
+    "department",
+    "total",
+    "cleared",
+    "pending",
+    "is_clear"
+  ],
+  "title": "ClearanceDepartmentStatus",
+  "description": "One department's sign-off progress within an offboarding case."
+}
+===== ClearanceRead
+{
+  "properties": {
+    "case_id": {
+      "type": "integer",
+      "title": "Case Id"
+    },
+    "case_status": {
+      "type": "string",
+      "title": "Case Status"
+    },
+    "is_clear": {
+      "type": "boolean",
+      "title": "Is Clear"
+    },
+    "departments": {
+      "items": {
+        "$ref": "#/components/schemas/ClearanceDepartmentStatus"
+      },
+      "type": "array",
+      "title": "Departments"
+    },
+    "outstanding_items": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "title": "Outstanding Items"
+    }
+  },
+  "type": "object",
+  "required": [
+    "case_id",
+    "case_status",
+    "is_clear"
+  ],
+  "title": "ClearanceRead",
+  "description": "The clearance state of a lifecycle case."
+}
+===== LifecycleCaseCreate
+{
+  "properties": {
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "case_type": {
+      "$ref": "#/components/schemas/CaseType"
+    },
+    "target_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target Date"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    }
+  },
+  "type": "object",
+  "required": [
+    "employee_id",
+    "case_type"
+  ],
+  "title": "LifecycleCaseCreate",
+  "description": "Payload for manually opening a lifecycle case.\n\nEmployee creation and offer acceptance open onboarding cases automatically via\n``app.services.lifecycle.open_onboarding_case``; this endpoint covers the manual path\n(for example re-opening an offboarding case) for HR users."
+}
+===== LifecycleCaseRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "employee_id": {
+      "type": "integer",
+      "title": "Employee Id"
+    },
+    "employee_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Employee Name"
+    },
+    "case_type": {
+      "type": "string",
+      "title": "Case Type"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+    },
+    "target_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target Date"
+    },
+    "completed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Completed At"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    },
+    "task_count": {
+      "type": "integer",
+      "title": "Task Count"
+    },
+    "is_empty": {
+      "type": "boolean",
+      "title": "Is Empty"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/components/schemas/LifecycleTaskRead"
+      },
+      "type": "array",
+      "title": "Tasks"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "employee_id",
+    "case_type",
+    "status",
+    "start_date",
+    "task_count",
+    "is_empty"
+  ],
+  "title": "LifecycleCaseRead",
+  "description": "A lifecycle case with its materialised tasks.\n\n``is_empty`` is computed, not stored: it flags a case whose case type had zero active\nchecklist templates at the time it was opened, which is a valid (never a failure) state."
+}
+===== LifecycleChecklistTemplateCreate
+{
+  "properties": {
+    "case_type": {
+      "$ref": "#/components/schemas/CaseType"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "owning_department": {
+      "$ref": "#/components/schemas/OwningDepartment"
+    },
+    "due_day_offset": {
+      "type": "integer",
+      "title": "Due Day Offset",
+      "description": "Days from the case start date.",
+      "default": 0
+    },
+    "sort_order": {
+      "type": "integer",
+      "title": "Sort Order",
+      "default": 0
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+    }
+  },
+  "type": "object",
+  "required": [
+    "case_type",
+    "title",
+    "owning_department"
+  ],
+  "title": "LifecycleChecklistTemplateCreate",
+  "description": "Payload for creating a checklist template."
+}
+===== LifecycleChecklistTemplateRead
+{
+  "properties": {
+    "case_type": {
+      "$ref": "#/components/schemas/CaseType"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "owning_department": {
+      "$ref": "#/components/schemas/OwningDepartment"
+    },
+    "due_day_offset": {
+      "type": "integer",
+      "title": "Due Day Offset",
+      "description": "Days from the case start date.",
+      "default": 0
+    },
+    "sort_order": {
+      "type": "integer",
+      "title": "Sort Order",
+      "default": 0
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+    },
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    }
+  },
+  "type": "object",
+  "required": [
+    "case_type",
+    "title",
+    "owning_department",
+    "id"
+  ],
+  "title": "LifecycleChecklistTemplateRead",
+  "description": "A checklist template as returned by the API."
+}
+===== LifecycleChecklistTemplateUpdate
+{
+  "properties": {
+    "title": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "owning_department": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/OwningDepartment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_day_offset": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Due Day Offset"
+    },
+    "sort_order": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Sort Order"
+    },
+    "is_active": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Is Active"
+    }
+  },
+  "type": "object",
+  "title": "LifecycleChecklistTemplateUpdate",
+  "description": "Partial update for a checklist template."
+}
+===== LifecycleSummary
+{
+  "properties": {
+    "onboarding_open": {
+      "type": "integer",
+      "title": "Onboarding Open"
+    },
+    "onboarding_in_progress": {
+      "type": "integer",
+      "title": "Onboarding In Progress"
+    },
+    "offboarding_open": {
+      "type": "integer",
+      "title": "Offboarding Open"
+    },
+    "offboarding_in_progress": {
+      "type": "integer",
+      "title": "Offboarding In Progress"
+    },
+    "total_open_cases": {
+      "type": "integer",
+      "title": "Total Open Cases"
+    },
+    "overdue_tasks": {
+      "type": "integer",
+      "title": "Overdue Tasks"
+    },
+    "cases_pending_clearance": {
+      "type": "integer",
+      "title": "Cases Pending Clearance"
+    }
+  },
+  "type": "object",
+  "required": [
+    "onboarding_open",
+    "onboarding_in_progress",
+    "offboarding_open",
+    "offboarding_in_progress",
+    "total_open_cases",
+    "overdue_tasks",
+    "cases_pending_clearance"
+  ],
+  "title": "LifecycleSummary",
+  "description": "Dashboard-level aggregation across all lifecycle cases."
+}
+===== LifecycleTaskRead
+{
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Id"
+    },
+    "lifecycle_case_id": {
+      "type": "integer",
+      "title": "Lifecycle Case Id"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Description"
+    },
+    "owning_department": {
+      "type": "string",
+      "title": "Owning Department"
+    },
+    "assignee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Assignee Id"
+    },
+    "due_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Due Date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status"
+    },
+    "completed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Completed At"
+    },
+    "sort_order": {
+      "type": "integer",
+      "title": "Sort Order"
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "lifecycle_case_id",
+    "title",
+    "owning_department",
+    "status",
+    "sort_order"
+  ],
+  "title": "LifecycleTaskRead",
+  "description": "A checklist task materialised onto a case."
+}
+===== LifecycleTaskUpdate
+{
+  "properties": {
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/TaskStatus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assignee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Assignee Id"
+    }
+  },
+  "type": "object",
+  "title": "LifecycleTaskUpdate",
+  "description": "Partial update for a checklist task: status and/or assignee."
+}
+===== Page_LifecycleCaseRead_
+{
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/components/schemas/LifecycleCaseRead"
+      },
+      "type": "array",
+      "title": "Items"
+    },
+    "total": {
+      "type": "integer",
+      "title": "Total"
+    },
+    "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+    },
+    "size": {
+      "type": "integer",
+      "title": "Size",
+      "default": 50
+    }
+  },
+  "type": "object",
+  "required": [
+    "items",
+    "total"
+  ],
+  "title": "Page[LifecycleCaseRead]"
+}

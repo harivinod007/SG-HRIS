@@ -1,0 +1,1263 @@
+{
+ "/api/workflow/rules": {
+  "get": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "List Rules",
+   "description": "List every configured alert rule.\n\nArgs:\n    db: The request database session.\n\nReturns:\n    All alert rules, newest first by id.",
+   "operationId": "list_rules_api_workflow_rules_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/AlertRuleRead"
+        },
+        "type": "array",
+        "title": "Response List Rules Api Workflow Rules Get"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  },
+  "post": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Create Rule",
+   "description": "Create an alert rule.\n\nArgs:\n    payload: The new rule's configuration.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created rule.",
+   "operationId": "create_rule_api_workflow_rules_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/AlertRuleCreate"
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "201": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlertRuleRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/workflow/rules/{rule_id}": {
+  "get": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Get Rule",
+   "description": "Return one alert rule.\n\nArgs:\n    rule_id: The rule to fetch.\n    db: The request database session.\n\nReturns:\n    The alert rule.",
+   "operationId": "get_rule_api_workflow_rules__rule_id__get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "rule_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "Rule Id"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlertRuleRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  },
+  "patch": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Update Rule",
+   "description": "Update an alert rule.\n\nArgs:\n    rule_id: The rule to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated rule.",
+   "operationId": "update_rule_api_workflow_rules__rule_id__patch",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "rule_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "Rule Id"
+     }
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/AlertRuleUpdate"
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlertRuleRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  },
+  "delete": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Delete Rule",
+   "description": "Delete an alert rule.\n\nArgs:\n    rule_id: The rule to delete.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.",
+   "operationId": "delete_rule_api_workflow_rules__rule_id__delete",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "rule_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "Rule Id"
+     }
+    }
+   ],
+   "responses": {
+    "204": {
+     "description": "Successful Response"
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/workflow/evaluate": {
+  "post": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Run Evaluate",
+   "description": "Run the alert-rule sweep (\"Run now\").\n\nArgs:\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    How many notifications were created and how many were skipped as duplicates of an\n    already-raised notification.",
+   "operationId": "run_evaluate_api_workflow_evaluate_post",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvaluateResult"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/workflow/notifications": {
+  "get": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "List Notifications",
+   "description": "List raised notifications, optionally filtered by read state.\n\nArgs:\n    db: The request database session.\n    is_read: When set, restrict to read or unread notifications.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of notifications, newest first.",
+   "operationId": "list_notifications_api_workflow_notifications_get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "is_read",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Read"
+     }
+    },
+    {
+     "name": "page",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+     }
+    },
+    {
+     "name": "size",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 200,
+      "minimum": 1,
+      "default": 50,
+      "title": "Size"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Page_NotificationRead_"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/workflow/notifications/{notification_id}/read": {
+  "post": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Mark Notification Read",
+   "description": "Mark one notification as read.\n\nArgs:\n    notification_id: The notification to mark read.\n    db: The request database session.\n    _actor: The authenticated HR user.\n\nReturns:\n    The updated notification.\n\nRaises:\n    HTTPException: 404 when no such notification exists.",
+   "operationId": "mark_notification_read_api_workflow_notifications__notification_id__read_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "notification_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "Notification Id"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotificationRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/workflow/notifications/read-all": {
+  "post": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Mark All Read",
+   "description": "Mark every unread notification as read.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR user.\n\nReturns:\n    The number of notifications updated.",
+   "operationId": "mark_all_read_api_workflow_notifications_read_all_post",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "integer",
+        "title": "Response Mark All Read Api Workflow Notifications Read All Post"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/workflow/upcoming": {
+  "get": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Get Upcoming",
+   "description": "Return the consolidated at-risk list for the dashboard.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR user.\n    horizon_days: How many days ahead to include. Overdue items are always included.\n\nReturns:\n    At-risk items, soonest (or most overdue) first.",
+   "operationId": "get_upcoming_api_workflow_upcoming_get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "horizon_days",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 365,
+      "minimum": 0,
+      "default": 30,
+      "title": "Horizon Days"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/UpcomingItem"
+        },
+        "title": "Response Get Upcoming Api Workflow Upcoming Get"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/workflow/summary": {
+  "get": {
+   "tags": [
+    "workflow"
+   ],
+   "summary": "Get Summary",
+   "description": "Return the counts backing the WorkflowAlerts page header.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR user.\n\nReturns:\n    Unread notification count, overdue/due-soon counts among unread notifications, and\n    the number of active alert rules.",
+   "operationId": "get_summary_api_workflow_summary_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WorkflowSummary"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/reports/schema": {
+  "get": {
+   "tags": [
+    "reports"
+   ],
+   "summary": "Get Schema",
+   "description": "Return the whitelisted registry the ReportBuilder UI renders its field pickers from.\n\nArgs:\n    viewer: The authenticated HR user. Only entities readable by their role are listed.\n\nReturns:\n    The readable entities and their fields.",
+   "operationId": "get_schema_api_reports_schema_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportSchemaResponse"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/reports/adhoc": {
+  "post": {
+   "tags": [
+    "reports"
+   ],
+   "summary": "Run Adhoc Report",
+   "description": "Run an ad-hoc report built entirely from the whitelisted registry.\n\nArgs:\n    payload: The entity, fields, filters, grouping and sort to run.\n    db: The request database session.\n    viewer: The authenticated HR user.\n    format: ``\"json\"`` (default) or ``\"xlsx\"`` for a streaming download.\n\nReturns:\n    The result rows (capped at 10,000, with ``truncated`` set when the cap was hit), or\n    an XLSX download.\n\nRaises:\n    HTTPException: 403 when the viewer's role may not read the requested entity; 422\n        naming the offending entity, field, filter field or operator otherwise \u2014 this is\n        the SQL-injection guard, so nothing outside the registry can ever be expressed.",
+   "operationId": "run_adhoc_report_api_reports_adhoc_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "format",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "enum": [
+       "json",
+       "xlsx"
+      ],
+      "type": "string",
+      "default": "json",
+      "title": "Format"
+     }
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/AdhocRequest"
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {}
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/reports/standard": {
+  "get": {
+   "tags": [
+    "reports"
+   ],
+   "summary": "List Standard",
+   "description": "List the standard reports readable by the caller's role.\n\nArgs:\n    viewer: The authenticated HR user.\n\nReturns:\n    The available standard report catalogue entries.",
+   "operationId": "list_standard_api_reports_standard_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/StandardReportInfo"
+        },
+        "type": "array",
+        "title": "Response List Standard Api Reports Standard Get"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/reports/standard/{key}": {
+  "get": {
+   "tags": [
+    "reports"
+   ],
+   "summary": "Get Standard",
+   "description": "Run one standard report by its catalogue key.\n\nArgs:\n    key: The standard report's catalogue key, e.g. ``\"headcount_by_department\"``.\n    db: The request database session.\n    viewer: The authenticated HR user.\n    format: ``\"json\"`` (default) or ``\"xlsx\"`` for a streaming download.\n\nReturns:\n    The result rows, or an XLSX download.\n\nRaises:\n    HTTPException: 404 naming an unknown report key; 403 when the viewer's role may not\n        read this report.",
+   "operationId": "get_standard_api_reports_standard__key__get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "key",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "title": "Key"
+     }
+    },
+    {
+     "name": "format",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "enum": [
+       "json",
+       "xlsx"
+      ],
+      "type": "string",
+      "default": "json",
+      "title": "Format"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {}
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/reports/dashboard": {
+  "get": {
+   "tags": [
+    "reports"
+   ],
+   "summary": "Get Dashboard",
+   "description": "Return the Dashboard page's stat tiles in one call.\n\nArgs:\n    db: The request database session.\n    _viewer: The authenticated user; every role may view the dashboard.\n\nReturns:\n    Headcount, on-probation, pending-leave, pending-claims, open-vacancy and\n    expiring-item counts.",
+   "operationId": "get_dashboard_api_reports_dashboard_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DashboardStats"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/admin/users": {
+  "get": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "List Users",
+   "description": "List user accounts, joined with their linked employee.\n\nArgs:\n    db: The request database session.\n    search: Free-text match against email or the linked employee's staff number.\n    role: Restrict to one role.\n    is_active: Restrict to active or inactive accounts.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of users.",
+   "operationId": "list_users_api_admin_users_get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "search",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Match email or staff number",
+      "title": "Search"
+     },
+     "description": "Match email or staff number"
+    },
+    {
+     "name": "role",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     }
+    },
+    {
+     "name": "is_active",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    {
+     "name": "page",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+     }
+    },
+    {
+     "name": "size",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 200,
+      "minimum": 1,
+      "default": 50,
+      "title": "Size"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Page_UserRead_"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  },
+  "post": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Create User",
+   "description": "Create a user account.\n\nArgs:\n    payload: The new account's details.\n    db: The request database session.\n    actor: The authenticated admin user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created user.\n\nRaises:\n    HTTPException: 409 on a duplicate email or an employee already linked to another\n        account; 422 when the linked employee does not exist or the password is invalid.",
+   "operationId": "create_user_api_admin_users_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/UserCreate"
+      }
+     }
+    }
+   },
+   "responses": {
+    "201": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/users/{user_id}": {
+  "patch": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Update User Role",
+   "description": "Change a user's role.\n\nArgs:\n    user_id: The user to update.\n    payload: The new role.\n    db: The request database session.\n    actor: The authenticated admin user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated user.",
+   "operationId": "update_user_role_api_admin_users__user_id__patch",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "user_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "User Id"
+     }
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/UserRoleUpdate"
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/users/{user_id}/activate": {
+  "post": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Activate User",
+   "description": "Reactivate a deactivated user account.\n\nArgs:\n    user_id: The user to activate.\n    db: The request database session.\n    actor: The authenticated admin user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The activated user.",
+   "operationId": "activate_user_api_admin_users__user_id__activate_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "user_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "User Id"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/users/{user_id}/deactivate": {
+  "post": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Deactivate User",
+   "description": "Deactivate a user account.\n\nArgs:\n    user_id: The user to deactivate.\n    db: The request database session.\n    actor: The authenticated admin user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The deactivated user.\n\nRaises:\n    HTTPException: 409 when an admin attempts to deactivate their own account, which\n        would lock them out with no other admin able to reactivate them from the UI.",
+   "operationId": "deactivate_user_api_admin_users__user_id__deactivate_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "user_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "User Id"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserRead"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/users/{user_id}/reset-password": {
+  "post": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Reset Password",
+   "description": "Administratively reset a user's password.\n\nArgs:\n    user_id: The user whose password is being reset.\n    payload: The new password.\n    db: The request database session.\n    actor: The authenticated admin user.\n    request: The incoming request, for audit context.\n\nReturns:\n    A confirmation message.\n\nRaises:\n    HTTPException: 404 naming the user id when no such user exists; 422 when the new\n        password is invalid (empty or exceeds bcrypt's 72-byte limit).",
+   "operationId": "reset_password_api_admin_users__user_id__reset_password_post",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "user_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "title": "User Id"
+     }
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/PasswordResetPayload"
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        },
+        "title": "Response Reset Password Api Admin Users  User Id  Reset Password Post"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/audit-log": {
+  "get": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "List Audit Log",
+   "description": "List audit log entries with filters and pagination.\n\nArgs:\n    db: The request database session.\n    actor: Restrict to entries whose actor email contains this text.\n    action: Restrict to one action, e.g. ``\"UPDATE\"``.\n    entity: Restrict to one entity type, e.g. ``\"Employee\"``.\n    date_from: Restrict to entries on or after this date.\n    date_to: Restrict to entries on or before this date (inclusive, end of day).\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of audit log entries, newest first.",
+   "operationId": "list_audit_log_api_admin_audit_log_get",
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "actor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Match actor email",
+      "title": "Actor"
+     },
+     "description": "Match actor email"
+    },
+    {
+     "name": "action",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action"
+     }
+    },
+    {
+     "name": "entity",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity"
+     }
+    },
+    {
+     "name": "date_from",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date From"
+     }
+    },
+    {
+     "name": "date_to",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date To"
+     }
+    },
+    {
+     "name": "page",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+     }
+    },
+    {
+     "name": "size",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 200,
+      "minimum": 1,
+      "default": 50,
+      "title": "Size"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Page_AuditLogRead_"
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/api/admin/statutory-settings": {
+  "get": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Get Statutory Settings",
+   "description": "Return the CPF/IRAS/GIRO statutory configuration for the StatutorySettings page.\n\nRead only \u2014 there is deliberately no write endpoint. Every value is sourced from\n``app.services.statutory_config``, the single frozen source of truth (docs/CONTRACT.md\n\u00a75), and ``review_before_production`` is always surfaced so the UI never presents these\nfigures as verified compliance.\n\nReturns:\n    The CPF rate table, wage ceilings, IRAS field sets and the production-review flag.",
+   "operationId": "get_statutory_settings_api_admin_statutory_settings_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatutorySettingsRead"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ },
+ "/api/admin/role-matrix": {
+  "get": {
+   "tags": [
+    "admin"
+   ],
+   "summary": "Get Role Matrix",
+   "description": "Return the documented role -> permission matrix for the admin UI.\n\nReturns:\n    Every role's description and permission list.",
+   "operationId": "get_role_matrix_api_admin_role_matrix_get",
+   "responses": {
+    "200": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleMatrixResponse"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "OAuth2PasswordBearer": []
+    }
+   ]
+  }
+ }
+}

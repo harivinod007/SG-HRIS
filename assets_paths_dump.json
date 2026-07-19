@@ -1,0 +1,494 @@
+===== /api/assets
+{
+  "get": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "List Assets",
+    "description": "List assets with filtering and pagination.\n\nArgs:\n    db: The request database session.\n    _actor: The authenticated HR user.\n    asset_status: Restrict to one asset status.\n    category: Restrict to one category.\n    overdue: When True, restrict to issued assets past their due return date.\n    page: The 1-based page number.\n    size: Rows per page.\n\nReturns:\n    A page of assets, ordered by asset tag.",
+    "operationId": "list_assets_api_assets_get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/AssetStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        }
+      },
+      {
+        "name": "category",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        }
+      },
+      {
+        "name": "overdue",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "default": false,
+          "title": "Overdue"
+        }
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "title": "Page"
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 200,
+          "minimum": 1,
+          "default": 50,
+          "title": "Size"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Page_AssetRead_"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "post": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Create Asset",
+    "description": "Register a new asset.\n\nArgs:\n    payload: The asset details.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created asset.\n\nRaises:\n    HTTPException: 409 when the asset tag is already in use.",
+    "operationId": "create_asset_api_assets_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/AssetCreate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AssetRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/assets/{asset_id}
+{
+  "get": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Get Asset",
+    "description": "Return one asset.\n\nArgs:\n    asset_id: The asset to fetch.\n    db: The request database session.\n    _actor: The authenticated HR user.\n\nReturns:\n    The serialised asset.",
+    "operationId": "get_asset_api_assets__asset_id__get",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "asset_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Asset Id"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AssetRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "patch": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Update Asset",
+    "description": "Update an asset's descriptive fields or status.\n\nArgs:\n    asset_id: The asset to update.\n    payload: The fields to change.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated asset.",
+    "operationId": "update_asset_api_assets__asset_id__patch",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "asset_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Asset Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/AssetUpdate"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AssetRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  },
+  "delete": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Delete Asset",
+    "description": "Reject hard deletion of an asset.\n\nDeleting an asset would cascade-delete its assignment history. Retire it instead.\n\nArgs:\n    asset_id: The asset that deletion was attempted on.\n    _actor: The authenticated HR user.\n\nRaises:\n    HTTPException: 405 always.",
+    "operationId": "delete_asset_api_assets__asset_id__delete",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "asset_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Asset Id"
+        }
+      }
+    ],
+    "responses": {
+      "405": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/assets/{asset_id}/issue
+{
+  "post": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Issue Asset",
+    "description": "Issue an available asset to an employee.\n\nArgs:\n    asset_id: The asset to issue.\n    payload: The recipient and issue details.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated asset.\n\nRaises:\n    HTTPException: 404 when the asset or employee does not exist; 409 when the asset is\n        already issued, naming the current holder.",
+    "operationId": "issue_asset_api_assets__asset_id__issue_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "asset_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Asset Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/AssetIssueRequest"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AssetRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/assets/{asset_id}/return
+{
+  "post": {
+    "tags": [
+      "assets"
+    ],
+    "summary": "Return Asset",
+    "description": "Return an issued asset.\n\nArgs:\n    asset_id: The asset being returned.\n    payload: The return condition.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The updated asset.\n\nRaises:\n    HTTPException: 404 when the asset does not exist; 409 when the asset was never\n        issued (there is no outstanding assignment to return).",
+    "operationId": "return_asset_api_assets__asset_id__return_post",
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "asset_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "title": "Asset Id"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/AssetReturnRequest"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AssetRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+===== /api/departments
+{
+  "get": {
+    "tags": [
+      "departments"
+    ],
+    "summary": "List Departments",
+    "description": "List departments with their active headcounts.\n\nArgs:\n    db: The request database session.\n    _viewer: The authenticated user (any role may read the department list).\n\nReturns:\n    Every department, ordered by name.",
+    "operationId": "list_departments_api_departments_get",
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/DepartmentRead"
+              },
+              "type": "array",
+              "title": "Response List Departments Api Departments Get"
+            }
+          }
+        }
+      }
+    },
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ]
+  },
+  "post": {
+    "tags": [
+      "departments"
+    ],
+    "summary": "Create Department",
+    "description": "Create a department.\n\nArgs:\n    payload: The department details.\n    db: The request database session.\n    actor: The authenticated HR user.\n    request: The incoming request, for audit context.\n\nReturns:\n    The created department.\n\nRaises:\n    HTTPException: 409 when the name or code is already in use.",
+    "operationId": "create_department_api_departments_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/DepartmentCreate"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DepartmentRead"
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    },
+    "security": [
+      {
+        "OAuth2PasswordBearer": []
+      }
+    ]
+  }
+}
